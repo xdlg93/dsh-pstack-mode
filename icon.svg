@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="pstack">
+  <rect width="64" height="64" rx="14" fill="#12100b"/>
+  <path d="M14 22l9 7 9-13 9 13 9-7-4 24H18z" fill="#f4c542"/>
+  <rect x="20" y="49" width="24" height="4" rx="2" fill="#f4c542" opacity="0.55"/>
+  <circle cx="32" cy="38" r="3" fill="#12100b"/>
+</svg>
