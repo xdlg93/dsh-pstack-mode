@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Carry pstack's skills inside the mode. The preset mounts a skill provider named `pstack-mode` that reads this bundle's own `skills` directory, so a pstack session has `/poteto-mode`, `/swarm`, `/arena`, `/interrogate` and the 24 principles without a separate host-level skill bundle. The provider also reads the bundled `dsh-doc` skill, so the mode keeps the standard preset's documentation skill.
+- Vendor pstack's 59 skills into `skills/`, copied from `dsh-pstack` `v0.1.1`, and ship no package dependencies. The `dsh-pstack` name on the npm registry belongs to another project with a different skill layout, and DSH profiles reject URL dependencies inside subdependencies, so neither a registry range nor a release tarball URL could reach the right files.
+- Split the bundle into two patch files. `cordis.patch.yml` is now an empty host layer, because a preset row declared there shadows the host rows of the same id. The preset lives in `presets/pstack.patch.yml`.
+- Keep the mode's provider out of the host provider's name and out of project and user skill roots (`includeDefaultRoots: false`), so installing `dsh-pstack` beside the mode never makes two registrations claim the same name.
+
 ## 0.1.0
 
 - Add the `pstack` agent preset: a persona carrying pstack's routing rules, over the shipped standard tool set.

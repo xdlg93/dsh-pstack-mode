@@ -1,30 +1,51 @@
 # dsh-pstack-mode
 
-A `/poteto-mode` agent preset for [DeepSeek Harness](https://www.deepseek.com/en/harness/). Install it beside [dsh-pstack](https://github.com/xdlg93/dsh-pstack) and a session can start already in pstack's working style instead of waiting for you to type `/poteto-mode`.
+A `/poteto-mode` agent preset for [DeepSeek Harness](https://www.deepseek.com/en/harness/). A session can start already in pstack's working style instead of waiting for you to type `/poteto-mode`, and the mode brings pstack's skills with it.
 
 ## What it adds
 
 - **A persona** that carries pstack's routing rules: restate the goal first, name the principle that changed a decision, route non-trivial work through the `poteto-mode` skill and its playbooks, delegate with `subagent` and file paths, verify against the real artifact.
 - **The standard tool set** — bash, file tools, search, jobs, schedule, goal, plan mode, compaction, subagent and workflow delegation, ask-user, todo, web, office, present — so the mode is not a cut-down agent.
-- **The skill catalog stays shared.** Skills come from the `dsh-pstack` bundle, which registers them at the host level. This bundle ships no skills of its own.
+- **pstack's 59 skills, inside the mode.** The preset mounts its own skill provider (`pstack-mode`) that reads the `skills/` directory shipped in this bundle, so selecting **pstack** in the preset menu gives that session `/poteto-mode`, `/swarm`, `/arena`, `/interrogate` and the 24 principles without a second install. The same provider also carries the bundled `dsh-doc` skill, so the mode keeps the standard preset's documentation skill.
 
 ## Install
 
-1. Install [dsh-pstack](https://github.com/xdlg93/dsh-pstack) first. Without it the mode works but has no pstack skills.
-2. Add the market index `https://xdlg93.github.io/dsh-pstack/index.json` under **Plugins → Discover → Add index source**, then install **pstack mode**.
-3. In a new session, pick **pstack** from the preset menu beside the model and reasoning controls.
+1. Add the market index `https://xdlg93.github.io/dsh-pstack/index.json` under **Plugins → Discover → Add index source**, then install **pstack mode**.
+2. In a new session, pick **pstack** from the preset menu beside the model and reasoning controls.
 
 Installing this bundle does not change an existing session. A session keeps the preset it started with, so open a new one.
 
+## With and without dsh-pstack
+
+This bundle has no package dependencies. The skills are vendored into `skills/`, copied from [dsh-pstack](https://github.com/xdlg93/dsh-pstack) at its `v0.1.1` tag. Nothing is fetched at install time, and the `dsh-pstack` name on the npm registry belongs to a different project (`github.com/l246804/dsh-pstack`) whose skill layout this preset cannot read, so the bundle never depends on that name.
+
+Installing `dsh-pstack` on its own is optional and safe:
+
+| Installed | pstack mode session | standard session |
+| --- | --- | --- |
+| mode only | 60 skills from the mode's own provider (59 pstack + `dsh-doc`) | the host's skills, no pstack skills |
+| mode + dsh-pstack | the same 60, all owned by the mode's provider | 59 pstack skills from the host `dsh-pstack` provider |
+| dsh-pstack only | preset not offered | 59 pstack skills |
+
+The two providers have different names (`pstack-mode` against `dsh-pstack`) and never race for the same skill name, so a session gets exactly one copy of each skill.
+
+What the mode does **not** inherit from `dsh-pstack`: project skills (`.dsh/skills`), user skills (`~/.dsh/skills`) and the `~/.agents/skills` root. Those stay the host provider's job, because the mode's provider sets `includeDefaultRoots: false`. If you install both bundles, a pstack mode session keeps the skills it was validated with instead of picking up local overrides. Install the mode alone if you want only pstack's skills in that session.
+
+To pick up a newer skill set, copy `skills/` from that `dsh-pstack` release over this bundle's `skills/` and bump this package's version.
+
 ## What the mode does not do
 
-- It does not install skills. That is `dsh-pstack`'s job.
 - It does not pin a model. Every skill in the set inherits the session model and passes `provider`/`model` only when a role needs one.
 - It does not enable plan mode by default. `/plan` still works inside the mode.
 
 ## How it is built
 
-`cordis.patch.yml` inserts one `@deepseek-ai/dsh-agent-preset` declaration with `id: pstack`. Its plugin list mirrors the shipped `standard` preset, with the persona replaced. No code ships: the bundle is a declaration plus a README.
+Two patch files, because a preset row is an entry row:
+
+- `cordis.patch.yml` is the bundle's host layer and holds nothing. A `dsh-agent-preset` row declared there would shadow the host rows of the same ids instead of mounting inside the preset.
+- `presets/pstack.patch.yml` declares the preset (`id: pstack`). Its plugin list mirrors the shipped `standard` preset with the persona replaced, and its `skill-filesystem` row reads two roots: the `skills` directory of `@deepseek-ai/dsh-agent-preset` (for `dsh-doc`) and this bundle's own `skills` directory. Both paths resolve through `createRequire(baseUrl)` against the preset's own package, the same idiom the shipped presets use.
+
+No runtime code ships: the bundle is a declaration, the vendored skills, and a README.
 
 Because the list is a copy, a future DSH release that adds a plugin to `standard` will not reach this preset until it is updated here. That is deliberate — a mode that silently grows new tools is not the mode you validated.
 

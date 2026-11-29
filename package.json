@@ -1,12 +1,14 @@
 {
   "name": "dsh-pstack-mode",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": false,
   "description": "pstack mode for DeepSeek Harness: a /poteto-mode agent preset that routes rigorous work through pstack playbooks",
   "license": "MIT",
   "type": "module",
   "files": [
     "cordis.patch.yml",
+    "presets",
+    "skills",
     "docs",
     "icon.svg",
     "README.md",
@@ -15,9 +17,6 @@
   ],
   "engines": {
     "dsh": "^0.2.2-rc.5 || ^0.2.3-alpha.2"
-  },
-  "peerDependencies": {
-    "dsh-pstack": "^0.1.1"
   },
   "keywords": [
     "dsh",
@@ -41,12 +40,10 @@
   },
   "dsh": {
     "bundle": {
-      "patch": "./cordis.patch.yml"
-    }
-  },
-  "peerDependenciesMeta": {
-    "dsh-pstack": {
-      "optional": true
+      "patch": [
+        "./cordis.patch.yml",
+        "./presets/pstack.patch.yml"
+      ]
     }
   }
 }
