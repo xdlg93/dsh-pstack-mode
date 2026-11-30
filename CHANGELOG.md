@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Keep the default project and user skill roots in the preset's skill provider. A pstack session now sees the same local skills a standard session does, such as `~/.dsh/skills` entries, instead of only pstack's own 59 skills and `dsh-doc`. The provider keeps its own name, so the host provider's skills are not shadowed.
+
 ## 0.2.0
 
 - Carry pstack's skills inside the mode. The preset mounts a skill provider named `pstack-mode` that reads this bundle's own `skills` directory, so a pstack session has `/poteto-mode`, `/swarm`, `/arena`, `/interrogate` and the 24 principles without a separate host-level skill bundle. The provider also reads the bundled `dsh-doc` skill, so the mode keeps the standard preset's documentation skill.

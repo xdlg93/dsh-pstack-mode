@@ -6,7 +6,7 @@
 
 - **persona**：把 pstack 的路由规则写进系统提示——先复述目标、做决定时点名原则、非平凡任务走 `poteto-mode` 技能和它的 playbook、用 `subagent` 加文件路径委派、对着真实产物验证。
 - **完整工具集**：bash、文件读写与搜索、后台任务、定时任务、goal、plan mode、上下文压缩、子 agent 与 workflow、提问、todo、web、office、present。它不是裁剪过的 agent。
-- **pstack 的 59 个技能随模式一起进会话**：preset 自带一个名为 `pstack-mode` 的技能 provider，读 `dsh-pstack` 包里的技能目录。选中 **pstack** 预设就有 `/poteto-mode`、`/swarm`、`/arena`、`/interrogate` 和 24 条原则，不需要另外装一次。同一个 provider 还带上内置的 `dsh-doc` 技能，与内置 standard 预设保持一致。
+- **pstack 的 59 个技能随模式一起进会话**：preset 自带一个名为 `pstack-mode` 的技能 provider，读本 bundle 里的 `skills/` 目录。选中 **pstack** 预设就有 `/poteto-mode`、`/swarm`、`/arena`、`/interrogate` 和 24 条原则，不需要另外装一次。同一个 provider 还带上内置的 `dsh-doc` 技能，与内置 standard 预设保持一致。
 
 ## 安装
 
@@ -29,7 +29,7 @@
 
 两个 provider 名字不同（`pstack-mode` 与 `dsh-pstack`），不会争抢同名技能，所以每个技能在会话里只有一份。
 
-mode 不从 `dsh-pstack` 继承的东西：项目技能（`.dsh/skills`）、用户技能（`~/.dsh/skills`）和 `~/.agents/skills`。这些仍由宿主 provider 负责，因为 mode 的 provider 设了 `includeDefaultRoots: false`。两个都装时，pstack 模式会话保持它被验证过的那套技能，不会混入本地覆盖。如果只想要 pstack 技能，只装 mode 即可。
+mode 保留默认技能根，所以 pstack 模式会话同样能看到项目技能（`.dsh/skills`）、用户技能（`~/.dsh/skills`）和 `~/.agents/skills`。它的目录等于标准模式的目录加上 pstack 的 59 个技能。
 
 ## 它不做什么
 

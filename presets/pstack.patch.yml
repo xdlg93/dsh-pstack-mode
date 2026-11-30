@@ -43,19 +43,17 @@
             name: '@deepseek-ai/dsh-tool-jobs'
           - id: tool-schedule
             name: '@deepseek-ai/dsh-tool-schedule'
-          # Two roots, both this preset's own: the bundled DSH documentation
-          # skills beside the agent-preset package, and pstack's skills vendored
-          # into this bundle. `providerName` keeps this row out of the host
+          # This preset's own skill provider: pstack's skills vendored into this
+          # bundle, plus the bundled DSH documentation skills beside the
+          # agent-preset package. It also keeps the default project and user
+          # roots, so a pstack session sees the same local skills a standard
+          # session does. `providerName` keeps this row out of the host
           # provider's name, so installing dsh-pstack globally does not turn two
           # registrations into one conflict.
           - id: skill-filesystem
             name: '@deepseek-ai/dsh-skill-filesystem'
             config:
               providerName: pstack-mode
-              # Only the two roots below: project and user skill roots stay the
-              # host provider's job, or a host provider of the same name would
-              # be shadowed for the skills this preset declares.
-              includeDefaultRoots: false
               customSkillDirs:
                 - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
                 - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-pstack-mode/package.json')), 'skills')

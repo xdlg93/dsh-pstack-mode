@@ -29,7 +29,7 @@ Installing `dsh-pstack` on its own is optional and safe:
 
 The two providers have different names (`pstack-mode` against `dsh-pstack`) and never race for the same skill name, so a session gets exactly one copy of each skill.
 
-What the mode does **not** inherit from `dsh-pstack`: project skills (`.dsh/skills`), user skills (`~/.dsh/skills`) and the `~/.agents/skills` root. Those stay the host provider's job, because the mode's provider sets `includeDefaultRoots: false`. If you install both bundles, a pstack mode session keeps the skills it was validated with instead of picking up local overrides. Install the mode alone if you want only pstack's skills in that session.
+A pstack session also keeps the default skill roots, so it sees the same project skills (`.dsh/skills`), user skills (`~/.dsh/skills`) and `~/.agents/skills` entries a standard session does. Its catalog is the standard catalog plus pstack's 59 skills.
 
 To pick up a newer skill set, copy `skills/` from that `dsh-pstack` release over this bundle's `skills/` and bump this package's version.
 
