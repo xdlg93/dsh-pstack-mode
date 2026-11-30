@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3
+
+- Fix the `Preset drift` workflow, which failed on its first run. Its version-resolution step called `require("semver")`, and the runner has no such module, so the job died before any comparison happened. The workflow now installs `semver@7` itself, and the resolve step was dry-run against the published `@deepseek-ai/dsh@0.2.3-alpha.3` package before release.
+
 ## 0.2.2
 
 - Fix the preset for DSH 0.2.3-alpha.3, which renamed `@deepseek-ai/dsh-tool-office` to `@deepseek-ai/dsh-tool-document` and removed the old package. The stale row failed to import, so the whole `pstack` preset failed to mount and the preset menu stopped offering it.

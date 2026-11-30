@@ -26,6 +26,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      # `npm view` has no range filter of its own, so the semver comparison
+      # needs a semver implementation. Install one instead of borrowing the
+      # runner's: a missing module here fails the job before the comparison.
+      - name: Install semver
+        run: npm install --no-save --no-audit --no-fund semver@7
       - name: Resolve the DSH release this bundle targets
         id: dsh
         run: |
@@ -34,13 +39,20 @@ jobs:
           # The highest published version inside the declared range. The preset
           # is a copy of whatever `standard` looks like there, so that is the
           # release the comparison has to run against.
-          VERSION=$(npm view @deepseek-ai/dsh versions --json \
-            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const semver=require("semver");const range=process.env.RANGE;const v=JSON.parse(s).filter(x=>semver.satisfies(x,range,{includePrerelease:true})).sort(semver.rcompare);process.stdout.write(v[0]??"")})' \
-            RANGE="$RANGE")
+          npm view @deepseek-ai/dsh versions --json > "$RUNNER_TEMP/dsh-versions.json"
+          VERSION=$(RANGE="$RANGE" node -e '
+            const { readFileSync } = require("node:fs")
+            const semver = require("semver")
+            const range = process.env.RANGE
+            const all = JSON.parse(readFileSync(process.env.RUNNER_TEMP + "/dsh-versions.json", "utf8"))
+            const inside = all.filter(v => semver.satisfies(v, range, { includePrerelease: true })).sort(semver.rcompare)
+            process.stdout.write(inside[0] ?? "")
+          ')
           if [ -z "$VERSION" ]; then
             echo "::error::no published @deepseek-ai/dsh satisfies engines.dsh $RANGE"
             exit 1
           fi
+          echo "Resolved DSH $VERSION for range $RANGE"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
       - name: Fetch the DSH release
         run: |
