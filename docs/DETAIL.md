@@ -45,7 +45,24 @@ mode 保留默认技能根，所以 pstack 模式会话同样能看到项目技�
 
 没有运行时代码，本 bundle 就是一条声明、一份 vendored 技能和一份文档。
 
-因为是照抄的清单，将来 DSH 给 `standard` 加插件时，这个 preset 不会自动跟上，需要在这里同步。这是刻意的——一个会悄悄长出新工具的模式，不是你验证过的那个模式。
+因为是照抄的清单，DSH 改了 `standard` 不会自动传导到本 preset。两类改动后果不同：
+
+| DSH 的改动 | 本仓库的表现 | 你怎么发现 |
+| --- | --- | --- |
+| 插件被改名或删除 | 旧行 import 失败，整个 preset 挂不上 | 预设菜单里没有 **pstack** |
+| 插件被新增 | 模式悄悄停用旧的工具集 | 发现不了，只是少了个工具 |
+
+`engines.dsh` 拦不住这两种：版本范围描述的是运行时，不是 preset 的内容。所以仓库带了一个检查，逐行比对本 preset 与发布版 `standard` 的行，包括每行的模块名：
+
+```bash
+node scripts/check-preset-drift.mjs --dsh /path/to/deepseek-harness
+```
+
+本 bundle 有意保留的差异登记在脚本的 `INTENDED` 表里，新增差异必须写进去并被 review，不会悄悄出现。`Preset drift` workflow 用同样的检查，对着 `engines.dsh` 范围内最新的已发布 DSH 版本，在每次 push、每次 PR、以及每天跑一次。
+
+检查报 drift 时，修法是从那一版的 `packages/bundle/web-app/presets/standard.patch.yml` 重新抄回受影响的行，保留三处有意差异，升版本号，再跑一次检查。
+
+一个会悄悄长出新工具的模式，不是你验证过的那个模式——但一个因为别人改名就挂掉的模式，也不是你要的那个模式。
 
 ## 许可
 

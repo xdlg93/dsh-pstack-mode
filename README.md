@@ -47,6 +47,23 @@ Two patch files, because a preset row is an entry row:
 
 No runtime code ships: the bundle is a declaration, the vendored skills, and a README.
 
+Because the list is a copy, a DSH release that changes `standard` does not reach this preset by itself. Two kinds of change matter, and they fail differently:
+
+| DSH change | What happens here | How it surfaces |
+| --- | --- | --- |
+| a plugin is renamed or removed | the stale row fails to import, so the whole preset fails to mount | the preset menu stops offering **pstack** |
+| a plugin is added | the mode silently keeps the older tool set | nothing; the mode just lacks a tool |
+
+Neither is caught by `engines.dsh`, because a version range describes the runtime, not the preset's contents. So the repo ships a check that compares this preset's rows against the shipped `standard` preset row by row, including each row's module name:
+
+```bash
+node scripts/check-preset-drift.mjs --dsh /path/to/deepseek-harness
+```
+
+Rows this bundle changes on purpose are declared in the script's `INTENDED` map, so a new difference has to be added there and reviewed rather than appearing unnoticed. The `Preset drift` workflow runs the same check against the newest published DSH release inside `engines.dsh`, on every push, every pull request, and once a day.
+
+When the check reports drift, the fix is to re-copy the affected rows from the release's `packages/bundle/web-app/presets/standard.patch.yml`, keep the three intended differences, bump this package's version, and re-run the check.
+
 Because the list is a copy, a future DSH release that adds a plugin to `standard` will not reach this preset until it is updated here. That is deliberate — a mode that silently grows new tools is not the mode you validated.
 
 ## Credit

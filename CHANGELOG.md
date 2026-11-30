@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2
+
+- Fix the preset for DSH 0.2.3-alpha.3, which renamed `@deepseek-ai/dsh-tool-office` to `@deepseek-ai/dsh-tool-document` and removed the old package. The stale row failed to import, so the whole `pstack` preset failed to mount and the preset menu stopped offering it.
+- Add `scripts/check-preset-drift.mjs`, which compares this preset's rows against the shipped `standard` preset, including each row's module name, and fails on a renamed, removed, or added plugin that the preset has not adopted. Intended differences are declared in the script.
+- Add the `Preset drift` workflow, which runs that check against the newest published DSH release inside `engines.dsh` on every push, every pull request, and once a day.
+
 ## 0.2.1
 
 - Keep the default project and user skill roots in the preset's skill provider. A pstack session now sees the same local skills a standard session does, such as `~/.dsh/skills` entries, instead of only pstack's own 59 skills and `dsh-doc`. The provider keeps its own name, so the host provider's skills are not shadowed.

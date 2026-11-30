@@ -1,0 +1,61 @@
+name: Preset drift
+
+# The pstack preset copies the shipped `standard` preset's plugin list, because
+# DSH presets cannot extend one another. A renamed or added plugin there makes
+# this mode fail to mount, or silently lose a tool, until someone opens a new
+# session. This check compares the two lists against the DSH release the bundle
+# declares in `engines.dsh`, so the breakage shows up here instead.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Daily, so a DSH release reaches this check even when this repo is quiet.
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Resolve the DSH release this bundle targets
+        id: dsh
+        run: |
+          RANGE=$(node -p "require('./package.json').engines.dsh")
+          echo "range=$RANGE" >> "$GITHUB_OUTPUT"
+          # The highest published version inside the declared range. The preset
+          # is a copy of whatever `standard` looks like there, so that is the
+          # release the comparison has to run against.
+          VERSION=$(npm view @deepseek-ai/dsh versions --json \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const semver=require("semver");const range=process.env.RANGE;const v=JSON.parse(s).filter(x=>semver.satisfies(x,range,{includePrerelease:true})).sort(semver.rcompare);process.stdout.write(v[0]??"")})' \
+            RANGE="$RANGE")
+          if [ -z "$VERSION" ]; then
+            echo "::error::no published @deepseek-ai/dsh satisfies engines.dsh $RANGE"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Fetch the DSH release
+        run: |
+          mkdir -p "$RUNNER_TEMP/dsh"
+          cd "$RUNNER_TEMP/dsh"
+          npm init -y >/dev/null
+          npm install --no-audit --no-fund "@deepseek-ai/dsh@${{ steps.dsh.outputs.version }}"
+      - name: Compare the preset with the shipped standard preset
+        env:
+          RANGE: ${{ steps.dsh.outputs.range }}
+        run: |
+          STANDARD=$(find "$RUNNER_TEMP/dsh/node_modules" -path '*web-app/presets/standard.patch.yml' | head -1)
+          if [ -z "$STANDARD" ]; then
+            echo "::error::the DSH package no longer ships packages/bundle/web-app/presets/standard.patch.yml; the preset copy needs a new comparison source"
+            exit 1
+          fi
+          echo "comparing against $STANDARD"
+          node scripts/check-preset-drift.mjs --standard "$STANDARD"
