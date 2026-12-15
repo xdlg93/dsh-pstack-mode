@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+- Accept DSH 0.3.0-rc.1: widen `engines.dsh` so the bundle loads on the 0.3 line, and fix the `no-comments` skill path that still pointed at the pre-reinstall home directory.
+
 ## 0.2.3
 
 - Fix the `Preset drift` workflow, which failed on its first run. Its version-resolution step called `require("semver")`, and the runner has no such module, so the job died before any comparison happened. The workflow now installs `semver@7` itself, and the resolve step was dry-run against the published `@deepseek-ai/dsh@0.2.3-alpha.3` package before release.
