@@ -5,7 +5,7 @@ description: Configure which models pstack uses per role and at what reasoning b
 
 # Setup pstack
 
-DSH has no always-applied rule file and no per-role model configuration. Model choice happens on the call: `subagent`, `subagent_fork`, and `workflow` take `provider`, `model`, and `reasoning_effort`, and omitting all three inherits the parent session's model. So this skill settles a role-to-model table with the user, and later runs apply it by naming a model on the calls whose role the table names.
+DSH has no always-applied rule file and no per-role model configuration. Model choice happens on the call: `subagent` and `subagent_fork` take `provider`, `model`, and `reasoning_effort`, and omitting all three inherits the parent session's model. So this skill settles a role-to-model table with the user, and later runs apply it by naming a model on the calls whose role the table names.
 
 ## Steps
 

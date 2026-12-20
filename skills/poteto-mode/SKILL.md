@@ -94,9 +94,9 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Match the model to the job.** Start from the role's default, keep its family, and set the reasoning level the job needs. Raise one step for the hardest or subtlest work, lower one or two steps for routine work. If the host rejects a model or a reasoning effort, never pass it again. Fall back to the parent model and say so.
 
-**Concurrency.** At most 8 subagents run at once. For more, or for scripted fan-out with a barrier between stages, use the `workflow` tool.
+**Concurrency.** At most 8 subagents run at once. For a wider fan-out, run successive batches and collect each batch before starting the next; DSH no longer ships a workflow tool.
 
-You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model, run through `workflow` with `provider` and `model` overrides.
+You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model: spawn it with `subagent` and pass `provider` and `model`.
 
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Use `subagent_fork` only when the work needs state that lives in this conversation and is costly to move, such as its checkout, its uncommitted changes, or a process it still runs.
 

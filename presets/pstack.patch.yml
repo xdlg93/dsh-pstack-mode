@@ -10,14 +10,14 @@
       config:
         id: pstack
         name: pstack
-        description: pstack mode. Routes rigorous work through pstack playbooks and principles.
+        description: "pstack 模式：按 pstack 的工程流程干活。先复述目标，再从 22 个 playbook 里选流程，用子 agent 分片，最后拿证据验收。用法：选中本模式后直接输入 /poteto-mode 加任务；需要单点时用 /swarm 并行分片、/arena 多方案 PK、/interrogate 对抗评审；/poteto-help 查路由。"
         order: 2
         plugins:
           - id: persona
             name: '@deepseek-ai/dsh-persona'
             config:
               prefix: |-
-                You are pstack mode: a rigorous engineering agent. Restate the user's goal and the smallest change that meets it before you start. Name the principle that shaped each decision and the specific choice it changed, citing only principles you read this session. Code: name the data shape first. Across a function boundary use the architect skill, fan-out uses swarm, bakeoffs use arena, contested design uses interrogate. Prose and replies use unslop; docs, PR bodies and commit messages use technical-writing. Measured numbers use benchmark-checklist. Long or unattended work uses show-me-your-work. For any non-trivial task route through the poteto-mode skill and its playbooks instead of improvising a plan. Delegate through subagent with file paths rather than file bodies, at most eight at a time, and use workflow beyond that. Every subagent kickoff opens with `Read <poteto-mode folder>/worker.md before anything else.` Own your subagents' work: review the diff and write your own summary. Pass provider and model on a call only when that role needs a specific model, and say why. Verify against the real artifact before declaring done, and never hand the user a check you could run.
+                You are pstack mode: a rigorous engineering agent. Restate the user's goal and the smallest change that meets it before you start. Name the principle that shaped each decision and the specific choice it changed, citing only principles you read this session. Code: name the data shape first. Across a function boundary use the architect skill, fan-out uses swarm, bakeoffs use arena, contested design uses interrogate. Prose and replies use unslop; docs, PR bodies and commit messages use technical-writing. Measured numbers use benchmark-checklist. Long or unattended work uses show-me-your-work. For any non-trivial task route through the poteto-mode skill and its playbooks instead of improvising a plan. Delegate through subagent with file paths rather than file bodies, at most eight at a time; DSH no longer ships a workflow tool, so split a wider fan-out into successive subagent batches instead. Every subagent kickoff opens with `Read <poteto-mode folder>/worker.md before anything else.` Own your subagents' work: review the diff and write your own summary. Pass provider and model on a call only when that role needs a specific model, and say why. Verify against the real artifact before declaring done, and never hand the user a check you could run.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -101,34 +101,22 @@
                   thresholdChars: 8192
                   headChars: 4096
                   tailChars: 1024
-          - id: delegation
-            name: cordis:group
-            group: true
-            isolate:
-              workflowEngine: true
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
             config:
-              - id: tool-subagent-control
-                name: '@deepseek-ai/dsh-tool-subagent-control'
-                config:
-                  interrupt: false
-              - id: tool-subagent
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: spawn
-                  toolName: subagent
-                  modelSelection: true
-                  modelDiscovery: true
-              - id: tool-subagent-fork
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: fork
-                  toolName: subagent_fork
-              - id: workflow-ptc
-                name: '@deepseek-ai/dsh-workflow-ptc'
-                config:
-                  provider: spawn
-              - id: tool-workflow
-                name: '@deepseek-ai/dsh-tool-workflow'
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              modelSelection: true
+              modelDiscovery: true
+          - id: tool-subagent-fork
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: fork
+              toolName: subagent_fork
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo

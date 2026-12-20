@@ -24,7 +24,7 @@ Create the task tree with `timeline_tree` and put one `timeline_tasks` entry per
 
 ## Phase B: Fan out
 
-Spawn all N workers in one message with the `subagent` tool and the step 3 model. At most 8 run at once; for more, or for a barrier between phases, use the `workflow` tool. The `environment: "cloud"` and `environment: "local"` options are Cursor-only and DSH has no counterpart, so every worker runs in this session's own shell.
+Spawn all N workers in one message with the `subagent` tool and the step 3 model. At most 8 run at once; for a wider fan-out, run successive batches and collect each batch before starting the next. The `environment: "cloud"` and `environment: "local"` options are Cursor-only and DSH has no counterpart, so every worker runs in this session's own shell.
 
 `cloud_base_branch` is Cursor-only and DSH has no counterpart. When a worker must start from a non-default pushed branch, have it check out that branch in its own worktree.
 

@@ -1,11 +1,33 @@
 # pstack mode
 
+## 模式说明
+
+按 pstack 的工程流程干活：先复述目标，再从 22 个 playbook 里选流程，用子 agent 分片，最后拿证据验收。
+
+## 如何使用
+
+选中 **pstack** 模式后，直接输入 `/poteto-mode` 加任务，例如：
+
+```
+/poteto-mode 修一下导出重复行，先复现再修，贴失败→通过的测试输出
+```
+
+需要单点某个技能时（这些不在 `/` 菜单里，直接说或让 poteto-mode 调用）：
+
+| 用法 | 作用 |
+|---|---|
+| `/swarm` | 把任务切成 N 片并行跑，最后汇总一份报告 |
+| `/arena` | 同一件事做 N 个方案，选底座再嫁接优点 |
+| `/interrogate` | 多模型对抗评审，只保留跑出证据的发现 |
+| `/poteto-help` | 不知道该用哪个技能时，让它指路 |
+
+
 给 DeepSeek Harness 增加一个名为 **pstack** 的 agent preset。装上它，新会话可以直接以 pstack 的工作方式开始，不必每次先打 `/poteto-mode`，并且模式自带 pstack 技能。
 
 ## 它做了什么
 
 - **persona**：把 pstack 的路由规则写进系统提示——先复述目标、做决定时点名原则、非平凡任务走 `poteto-mode` 技能和它的 playbook、用 `subagent` 加文件路径委派、对着真实产物验证。
-- **完整工具集**：bash、文件读写与搜索、后台任务、定时任务、goal、plan mode、上下文压缩、子 agent 与 workflow、提问、todo、web、office、present。它不是裁剪过的 agent。
+- **完整工具集**：bash、文件读写与搜索、后台任务、定时任务、goal、plan mode、上下文压缩、子 agent、提问、todo、web、office、present。它不是裁剪过的 agent。
 - **pstack 的 59 个技能随模式一起进会话**：preset 自带一个名为 `pstack-mode` 的技能 provider，读本 bundle 里的 `skills/` 目录。选中 **pstack** 预设就有 `/poteto-mode`、`/swarm`、`/arena`、`/interrogate` 和 24 条原则，不需要另外装一次。同一个 provider 还带上内置的 `dsh-doc` 技能，与内置 standard 预设保持一致。
 
 ## 安装

@@ -5,7 +5,7 @@ A `/poteto-mode` agent preset for [DeepSeek Harness](https://www.deepseek.com/en
 ## What it adds
 
 - **A persona** that carries pstack's routing rules: restate the goal first, name the principle that changed a decision, route non-trivial work through the `poteto-mode` skill and its playbooks, delegate with `subagent` and file paths, verify against the real artifact.
-- **The standard tool set** — bash, file tools, search, jobs, schedule, goal, plan mode, compaction, subagent and workflow delegation, ask-user, todo, web, office, present — so the mode is not a cut-down agent.
+- **The standard tool set** — bash, file tools, search, jobs, schedule, goal, plan mode, compaction, subagent delegation, ask-user, todo, web, office, present — so the mode is not a cut-down agent.
 - **pstack's 59 skills, inside the mode.** The preset mounts its own skill provider (`pstack-mode`) that reads the `skills/` directory shipped in this bundle, so selecting **pstack** in the preset menu gives that session `/poteto-mode`, `/swarm`, `/arena`, `/interrogate` and the 24 principles without a second install. The same provider also carries the bundled `dsh-doc` skill, so the mode keeps the standard preset's documentation skill.
 
 ## Install
