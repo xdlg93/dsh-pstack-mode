@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.5
+
+- Mount on the DSH 0.3.0 source tree again. That tree removed `@deepseek-ai/dsh-workflow-ptc` and `@deepseek-ai/dsh-tool-workflow` and flattened the `delegation` group, so the preset's rows for them failed to import and the whole `pstack` preset stopped mounting. Both rows are gone, the three subagent rows sit at the top level, and the persona and seven skills no longer tell the model to call `workflow`.
+- Rewrite the drift check. It now compares module names instead of id paths, so the shipped preset nesting rows in groups while this one does not is no longer reported as drift. Deliberate omissions live in an `OMISSIONS` table that names the DSH world each module is absent from, which lets the check report a stale omission once that world starts shipping it. `--standard` and `--dsh` are repeatable, so a single run can compare against a published release and the source tree together.
+- Describe the two worlds in README and DETAIL: a preset can only declare the intersection of what the published release and the source tree ship, and the `Preset drift` workflow can only see the published one.
+- Give the preset card a description that says what the mode does and how to start, in Chinese.
+
 ## 0.2.4
 
 - Accept DSH 0.3.0-rc.1: widen `engines.dsh` so the bundle loads on the 0.3 line, and fix the `no-comments` skill path that still pointed at the pre-reinstall home directory.

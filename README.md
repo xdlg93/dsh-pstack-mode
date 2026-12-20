@@ -54,15 +54,29 @@ Because the list is a copy, a DSH release that changes `standard` does not reach
 | a plugin is renamed or removed | the stale row fails to import, so the whole preset fails to mount | the preset menu stops offering **pstack** |
 | a plugin is added | the mode silently keeps the older tool set | nothing; the mode just lacks a tool |
 
-Neither is caught by `engines.dsh`, because a version range describes the runtime, not the preset's contents. So the repo ships a check that compares this preset's rows against the shipped `standard` preset row by row, including each row's module name:
+Neither is caught by `engines.dsh`, because a version range describes the runtime, not the preset's contents. So the repo ships a check that compares module names against the shipped `standard` preset:
 
 ```bash
-node scripts/check-preset-drift.mjs --dsh /path/to/deepseek-harness
+node scripts/check-preset-drift.mjs --dsh /path/to/deepseek-harness    # the source tree
+node scripts/check-preset-drift.mjs --standard /path/to/standard.patch.yml  # a published release
 ```
 
-Rows this bundle changes on purpose are declared in the script's `INTENDED` map, so a new difference has to be added there and reviewed rather than appearing unnoticed. The `Preset drift` workflow runs the same check against the newest published DSH release inside `engines.dsh`, on every push, every pull request, and once a day.
+Both flags are repeatable, and passing both compares against both worlds at once. Rows are matched by module name, not by id path, so the shipped preset nesting rows in groups and this one not nesting them is not reported as drift: the same package under `delegation/tool-subagent` and at `tool-subagent` imports the same thing.
 
-When the check reports drift, the fix is to re-copy the affected rows from the release's `packages/bundle/web-app/presets/standard.patch.yml`, keep the three intended differences, bump this package's version, and re-run the check.
+The two worlds can disagree, and a preset can only declare the intersection. DSH `0.3.0` dropped the `workflow` tools from the source tree while the published release still ships them, and `@deepseek-ai/dsh-progress-updates` exists only in the source tree. A module absent from one world fails the mount in that world, so each such omission is declared in the script's `OMISSIONS` table with the world it is absent from. That table is what makes the intersection reviewable, and it fails when its own reason expires: once the world named in `absentFrom` starts shipping the module, the check reports it as adoptable.
+
+The script reports four kinds of problem:
+
+| Kind | Meaning |
+| --- | --- |
+| `stale` | a module this preset declares that no compared release ships |
+| `unadopted` | a module a compared release ships that this preset neither declares nor registers |
+| `registry-stale` | an `OMISSIONS` entry whose reason no longer holds, or a registered module that is now declared |
+| `note-stale` | a `CONFIG_DIFFERENCES` entry for a module this preset no longer declares |
+
+Rows whose config this bundle changes on purpose are recorded in `CONFIG_DIFFERENCES`. Config values are not compared, because those differences are the point.
+
+The `Preset drift` workflow runs the published comparison against the newest published DSH release inside `engines.dsh`, on every push, every pull request, and once a day. It cannot compare against the source tree, because that tree is a private mirror the runner cannot reach. Run the `--dsh` form locally after updating DSH source, and before a release: it is the only thing that sees the tree you actually run.
 
 Because the list is a copy, a future DSH release that adds a plugin to `standard` will not reach this preset until it is updated here. That is deliberate — a mode that silently grows new tools is not the mode you validated.
 
