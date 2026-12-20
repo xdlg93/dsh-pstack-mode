@@ -57,26 +57,35 @@ Because the list is a copy, a DSH release that changes `standard` does not reach
 Neither is caught by `engines.dsh`, because a version range describes the runtime, not the preset's contents. So the repo ships a check that compares module names against the shipped `standard` preset:
 
 ```bash
-node scripts/check-preset-drift.mjs --dsh /path/to/deepseek-harness    # the source tree
+node scripts/check-preset-drift.mjs --dsh /path/to/deepseek-harness         # the source tree
 node scripts/check-preset-drift.mjs --standard /path/to/standard.patch.yml  # a published release
+node scripts/check-preset-drift.mjs --base master=/path/to/standard.patch.yml
 ```
 
-Both flags are repeatable, and passing both compares against both worlds at once. Rows are matched by module name, not by id path, so the shipped preset nesting rows in groups and this one not nesting them is not reported as drift: the same package under `delegation/tool-subagent` and at `tool-subagent` imports the same thing.
+Every flag is repeatable, and passing more than one compares against all of them at once. `--standard` labels its base `published`, `--dsh` labels it `master`, and `--base` takes the label explicitly, which is how CI compares a downloaded file. Rows are matched by module name, not by id path, so the shipped preset nesting rows in groups and this one not nesting them is not reported as drift: the same package under `delegation/tool-subagent` and at `tool-subagent` imports the same thing.
+
+A module this preset declares must be shipped by **every** compared base. A preset mount is all-or-nothing, so a row that only one world ships fails the mount in the other, which is the failure this check exists to catch. That rule does not depend on the omission table being up to date.
 
 The two worlds can disagree, and a preset can only declare the intersection. DSH `0.3.0` dropped the `workflow` tools from the source tree while the published release still ships them, and `@deepseek-ai/dsh-progress-updates` exists only in the source tree. A module absent from one world fails the mount in that world, so each such omission is declared in the script's `OMISSIONS` table with the world it is absent from. That table is what makes the intersection reviewable, and it fails when its own reason expires: once the world named in `absentFrom` starts shipping the module, the check reports it as adoptable.
 
-The script reports four kinds of problem:
+The script reports five kinds of problem:
 
 | Kind | Meaning |
 | --- | --- |
 | `stale` | a module this preset declares that no compared release ships |
+| `partial` | a module this preset declares that only some compared releases ship |
 | `unadopted` | a module a compared release ships that this preset neither declares nor registers |
 | `registry-stale` | an `OMISSIONS` entry whose reason no longer holds, or a registered module that is now declared |
 | `note-stale` | a `CONFIG_DIFFERENCES` entry for a module this preset no longer declares |
 
 Rows whose config this bundle changes on purpose are recorded in `CONFIG_DIFFERENCES`. Config values are not compared, because those differences are the point.
 
-The `Preset drift` workflow runs the published comparison against the newest published DSH release inside `engines.dsh`, on every push, every pull request, and once a day. It cannot compare against the source tree, because that tree is a private mirror the runner cannot reach. Run the `--dsh` form locally after updating DSH source, and before a release: it is the only thing that sees the tree you actually run.
+The `Preset drift` workflow compares against both worlds on every push, every pull request, and once a day:
+
+- `published`: the newest published DSH release inside `engines.dsh`, installed from npm. This is what someone installing this bundle from the market runs.
+- `master`: `packages/bundle/web-app/presets/standard.patch.yml` fetched from the `master` branch of `deepseek-ai/deepseek-harness` on GitHub, which is what a developer runs.
+
+The source-tree fetch failing fails the job on purpose. Skipping that base would leave only the published comparison, and that was the false green that once reported success while the preset could not mount on the source tree.
 
 Because the list is a copy, a future DSH release that adds a plugin to `standard` will not reach this preset until it is updated here. That is deliberate — a mode that silently grows new tools is not the mode you validated.
 

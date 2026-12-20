@@ -26,13 +26,13 @@
  * absent from, which lets the check notice when that world starts shipping it.
  *
  * Usage:
- *   node scripts/check-preset-drift.mjs --standard <file>   # published release
- *   node scripts/check-preset-drift.mjs --dsh <checkout>    # source tree
- *   node scripts/check-preset-drift.mjs --dsh <checkout> --standard <file>
+ *   node scripts/check-preset-drift.mjs --standard <file>      # published release
+ *   node scripts/check-preset-drift.mjs --dsh <checkout>       # source tree
+ *   node scripts/check-preset-drift.mjs --base master=<file>   # a fetched file
  *
- * Both flags are repeatable. `--standard` labels its base `published` and
- * `--dsh` labels it `master`, because those labels are what {@link OMISSIONS}
- * refers to.
+ * Every flag is repeatable. `--standard` labels its base `published`, `--dsh`
+ * labels it `master`, and `--base` takes the label explicitly, because those
+ * labels are what {@link OMISSIONS} refers to.
  *
  * Exit codes: 0 clean, 1 drift found, 2 the comparison could not run.
  */
@@ -119,8 +119,21 @@ function readBases(argv) {
   const bases = []
   for (let at = 0; at < argv.length; at += 1) {
     const arg = argv[at]
-    if (arg === '--standard') bases.push({ label: 'published', path: resolve(argv[++at] ?? '') })
-    else if (arg === '--dsh') bases.push({ label: 'master', path: resolve(argv[++at] ?? '', SHIPPED_PRESET) })
+    if (arg === '--standard') {
+      bases.push({ label: 'published', path: resolve(argv[++at] ?? '') })
+    } else if (arg === '--dsh') {
+      bases.push({ label: 'master', path: resolve(argv[++at] ?? '', SHIPPED_PRESET) })
+    } else if (arg === '--base') {
+      // `--base <label>=<path>`: the general form the other two are sugar for,
+      // for a file fetched from somewhere a checkout cannot reach.
+      const spec = argv[++at] ?? ''
+      const split = spec.indexOf('=')
+      if (split <= 0 || split === spec.length - 1) {
+        process.stderr.write(`check-preset-drift: --base wants <label>=<path>, got ${JSON.stringify(spec)}\n`)
+        process.exit(2)
+      }
+      bases.push({ label: spec.slice(0, split), path: resolve(spec.slice(split + 1)) })
+    }
   }
   if (bases.length === 0 && process.env.DSH_CHECKOUT) {
     bases.push({ label: 'master', path: resolve(process.env.DSH_CHECKOUT, SHIPPED_PRESET) })
@@ -142,8 +155,8 @@ try {
     const rows = readRows(base.path)
     base.rows = rows
     for (const module of rows.keys()) {
-      const labels = shipped.get(module) ?? []
-      labels.push(base.label)
+      const labels = shipped.get(module) ?? new Set()
+      labels.add(base.label)
       shipped.set(module, labels)
     }
   }
@@ -154,17 +167,31 @@ try {
 
 const problems = []
 const labels = bases.map(base => base.label).join(', ')
+const allLabels = new Set(bases.map(base => base.label))
 
-// A module we declare that no base ships: renamed, removed, or invented.
+// A module we declare must be shipped by EVERY base. A preset mount is
+// all-or-nothing, so declaring one that a base lacks fails that whole base, and
+// the check has to say so before a user finds out by opening a session.
 for (const [module, ids] of declared) {
-  if (shipped.has(module)) continue
-  problems.push({ kind: 'stale', module, detail: `declared by ${ids.join(', ')}, shipped by no base` })
+  const from = shipped.get(module)
+  if (from === undefined) {
+    problems.push({ kind: 'stale', module, detail: `declared by ${ids.join(', ')}, shipped by no base` })
+    continue
+  }
+  const missing = [...allLabels].filter(label => !from.has(label))
+  if (missing.length > 0) {
+    problems.push({
+      kind: 'partial',
+      module,
+      detail: `declared by ${ids.join(', ')}, shipped by ${[...from].join(', ')} but absent from ${missing.join(', ')}: the mount fails there`,
+    })
+  }
 }
 
 // A module a base ships that we never adopted and never registered.
 for (const [module, from] of shipped) {
   if (declared.has(module) || OMISSIONS[module] !== undefined) continue
-  problems.push({ kind: 'unadopted', module, detail: `shipped by ${from.join(', ')}, absent here` })
+  problems.push({ kind: 'unadopted', module, detail: `shipped by ${[...from].join(', ')}, absent here` })
 }
 
 // A registered omission whose reason no longer holds.
@@ -176,11 +203,11 @@ for (const [module, entry] of Object.entries(OMISSIONS)) {
   const from = shipped.get(module)
   if (from === undefined) continue
   // The reason only holds while the world it names still lacks the module.
-  if (from.includes(entry.absentFrom)) {
+  if (from.has(entry.absentFrom)) {
     problems.push({
       kind: 'registry-stale',
       module,
-      detail: `registered as absent from ${entry.absentFrom}, but shipped by ${from.join(', ')}: adopt it`,
+      detail: `registered as absent from ${entry.absentFrom}, but shipped by ${[...from].join(', ')}: adopt it`,
     })
   }
 }

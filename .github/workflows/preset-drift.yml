@@ -3,8 +3,18 @@ name: Preset drift
 # The pstack preset copies the shipped `standard` preset's plugin list, because
 # DSH presets cannot extend one another. A renamed or added plugin there makes
 # this mode fail to mount, or silently lose a tool, until someone opens a new
-# session. This check compares the two lists against the DSH release the bundle
-# declares in `engines.dsh`, so the breakage shows up here instead.
+# session.
+#
+# Two DSH worlds disagree, so this job compares against both:
+#
+# - `published`: the newest release inside `engines.dsh`, which is what someone
+#   installing this bundle from the market actually runs.
+# - `master`: the upstream source tree, which is what a developer runs. It is
+#   fetched from GitHub rather than from a local mirror, because the runner has
+#   no access to a private mirror.
+#
+# Checking only `published` once reported success while the preset failed to
+# mount on `master`, which had dropped a plugin the release still shipped.
 
 on:
   push:
@@ -60,14 +70,37 @@ jobs:
           cd "$RUNNER_TEMP/dsh"
           npm init -y >/dev/null
           npm install --no-audit --no-fund "@deepseek-ai/dsh@${{ steps.dsh.outputs.version }}"
-      - name: Compare the preset with the shipped standard preset
-        env:
-          RANGE: ${{ steps.dsh.outputs.range }}
+      # The source tree is a moving target with no release number, so it is
+      # fetched by branch. A fetch failure fails the job: skipping this base
+      # would leave only the published comparison, which is the false green
+      # this job exists to prevent.
+      - name: Fetch the upstream source tree's standard preset
         run: |
-          STANDARD=$(find "$RUNNER_TEMP/dsh/node_modules" -path '*web-app/presets/standard.patch.yml' | head -1)
-          if [ -z "$STANDARD" ]; then
+          URL="https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/master/packages/bundle/web-app/presets/standard.patch.yml"
+          for attempt in 1 2 3; do
+            if curl -sSfL --max-time 30 -o "$RUNNER_TEMP/master-standard.patch.yml" "$URL"; then
+              echo "fetched $URL"
+              exit 0
+            fi
+            echo "attempt $attempt failed"
+            sleep $((attempt * 5))
+          done
+          echo "::error::cannot fetch $URL; without it only the published release is compared"
+          exit 1
+      - name: Compare the preset with both shipped standard presets
+        run: |
+          PUBLISHED=$(find "$RUNNER_TEMP/dsh/node_modules" -path '*web-app/presets/standard.patch.yml' | head -1)
+          if [ -z "$PUBLISHED" ]; then
             echo "::error::the DSH package no longer ships packages/bundle/web-app/presets/standard.patch.yml; the preset copy needs a new comparison source"
             exit 1
           fi
-          echo "comparing against $STANDARD"
-          node scripts/check-preset-drift.mjs --standard "$STANDARD"
+          MASTER="$RUNNER_TEMP/master-standard.patch.yml"
+          if [ ! -s "$MASTER" ]; then
+            echo "::error::the fetched source-tree preset is empty"
+            exit 1
+          fi
+          echo "published: $PUBLISHED"
+          echo "master:    $MASTER"
+          node scripts/check-preset-drift.mjs \
+            --base published="$PUBLISHED" \
+            --base master="$MASTER"

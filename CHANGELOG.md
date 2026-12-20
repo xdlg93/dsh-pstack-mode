@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.6
+
+- Compare against both DSH worlds in CI, so the check can no longer report success while the preset fails to mount on the tree a developer runs. The job now installs the newest published release inside `engines.dsh` and also fetches `packages/bundle/web-app/presets/standard.patch.yml` from the `master` branch of `deepseek-ai/deepseek-harness` on GitHub, comparing against both. A failed fetch fails the job rather than silently falling back to the published comparison alone.
+- Require every module this preset declares to be shipped by every compared base. A preset mount is all-or-nothing, so a row that only one world ships fails the mount in the other; this rule catches that without depending on the omission table being current.
+- Add `--base <label>=<path>` for comparing a file fetched from somewhere a checkout cannot reach, which is how CI supplies the source-tree base.
+- Report the new `partial` problem kind for a module only some compared bases ship.
+
 ## 0.2.5
 
 - Mount on the DSH 0.3.0 source tree again. That tree removed `@deepseek-ai/dsh-workflow-ptc` and `@deepseek-ai/dsh-tool-workflow` and flattened the `delegation` group, so the preset's rows for them failed to import and the whole `pstack` preset stopped mounting. Both rows are gone, the three subagent rows sit at the top level, and the persona and seven skills no longer tell the model to call `workflow`.

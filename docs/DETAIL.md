@@ -77,26 +77,35 @@ mode 保留默认技能根，所以 pstack 模式会话同样能看到项目技�
 `engines.dsh` 拦不住这两种：版本范围描述的是运行时，不是 preset 的内容。所以仓库带了一个检查，按**模块名**比对本 preset 与发布版 `standard`：
 
 ```bash
-node scripts/check-preset-drift.mjs --dsh /path/to/deepseek-harness        # 源码树
+node scripts/check-preset-drift.mjs --dsh /path/to/deepseek-harness         # 源码树
 node scripts/check-preset-drift.mjs --standard /path/to/standard.patch.yml  # 发布版
+node scripts/check-preset-drift.mjs --base master=/path/to/standard.patch.yml
 ```
 
-两个参数都可以重复，同时给就是同时对两个世界比对。比对按模块名而不是 id 路径，所以官方把几行收进分组、本 preset 摊平，不算 drift——同一个包在 `delegation/tool-subagent` 和在 `tool-subagent` 导入的是同一个东西。
+三个参数都可以重复，给多个就是同时对多个世界比对。`--standard` 标为 `published`，`--dsh` 标为 `master`，`--base` 显式指定标签——CI 用后者比对下载来的文件。比对按模块名而不是 id 路径，所以官方把几行收进分组、本 preset 摊平，不算 drift——同一个包在 `delegation/tool-subagent` 和在 `tool-subagent` 导入的是同一个东西。
+
+本 preset 声明的每个模块，必须被**所有**比对基准提供。preset 挂载是全有全无的，只在一个世界里存在的行会让另一个世界挂载失败——这正是这个检查要抓的故障。这条规则不依赖省略表是否及时更新。
 
 两个世界会不一致，而 preset 只能声明它们的交集。DSH `0.3.0` 从源码树里删掉了 `workflow` 工具，发布版还带着；`@deepseek-ai/dsh-progress-updates` 只在源码树里有。某一行在某个世界里不存在，在那个世界就是挂载失败，所以每一处这样的省略都登记在脚本的 `OMISSIONS` 表里，写明它缺席于哪个世界。这张表让交集变得可 review，而且它自己的理由过期时也会报：一旦 `absentFrom` 指名的那个世界开始提供该模块，检查就会提示该采纳了。
 
-检查报四类问题：
+检查报五类问题：
 
 | 类型 | 含义 |
 | --- | --- |
 | `stale` | 本 preset 声明了某个模块，但所有比对基准都不提供它 |
+| `partial` | 本 preset 声明了某个模块，但只有部分比对基准提供它 |
 | `unadopted` | 某个基准提供了它，本 preset 既没声明也没登记 |
 | `registry-stale` | `OMISSIONS` 条目理由已不成立，或登记的模块又被声明了 |
 | `note-stale` | `CONFIG_DIFFERENCES` 里记着某个模块，但 preset 里已没有它 |
 
 本 bundle 有意改过配置的行登记在 `CONFIG_DIFFERENCES`。配置值不参与比对，因为这些差异正是设计的一部分。
 
-`Preset drift` workflow 用发布版基准，对着 `engines.dsh` 范围内最新的已发布 DSH 版本，在每次 push、每次 PR、以及每天跑一次。它**没法**比对源码树——那是 runner 访问不到的私有镜像。更新 DSH 源码后、以及每次发版前，在本地跑一次 `--dsh`：这是唯一能看到你实际运行那棵树的检查。
+`Preset drift` workflow 在每次 push、每次 PR、以及每天跑一次，同时比对两个世界：
+
+- `published`：`engines.dsh` 范围内最新的已发布 DSH，从 npm 装。这是从市场装本 bundle 的用户实际运行的版本。
+- `master`：从 GitHub `deepseek-ai/deepseek-harness` 的 `master` 分支拉 `packages/bundle/web-app/presets/standard.patch.yml`。这是开发者实际运行的树。
+
+拉源码树失败会让整个 job 失败，这是有意的。跳过这个基准就只剩发布版比对，而那正是曾经「报绿、实际挂不上」的假绿。
 
 检查报 drift 时，修法是从那一版的 `packages/bundle/web-app/presets/standard.patch.yml` 重新抄回受影响的行，保留三处有意差异，升版本号，再跑一次检查。
 
