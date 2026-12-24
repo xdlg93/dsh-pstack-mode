@@ -1,6 +1,6 @@
 {
   "name": "dsh-pstack-mode",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "private": false,
   "description": "pstack mode for DeepSeek Harness: a /poteto-mode agent preset that routes rigorous work through pstack playbooks",
   "license": "MIT",
@@ -16,7 +16,7 @@
     "CHANGELOG.md"
   ],
   "engines": {
-    "dsh": "^0.2.2-rc.5 || ^0.2.3-alpha.2 || ^0.3.0-rc.1"
+    "dsh": ">=0.2.2-rc.5 <0.5.0"
   },
   "keywords": [
     "dsh",

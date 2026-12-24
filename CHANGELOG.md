@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.7
+
+- Relax `engines.dsh` to one range, `>=0.2.2-rc.5 <0.5.0`. The previous list of caret ranges had to grow with every DSH line, and a version outside it was refused by the compatibility check even when nothing in the preset had changed. The ceiling now sits at 0.5.0, so 0.3.x and 0.4.x pass without another edit here.
+- Verified with semver 7.8.5 under `includePrerelease: true`, the mode DSH's own check uses: 0.2.2-rc.5 through 0.4.9 satisfy the range, 0.5.0 and 0.6.0 do not. 0.5.0 prereleases also satisfy it, because they sort below 0.5.0; tighten the ceiling to `<0.5.0-0` if that line must be refused.
+- The declaration is a threshold, not a per-release test. A version inside the range still needs the preset to mount; the `Preset drift` job remains the check that compares the plugin list against the DSH tree.
+
 ## 0.2.6
 
 - Compare against both DSH worlds in CI, so the check can no longer report success while the preset fails to mount on the tree a developer runs. The job now installs the newest published release inside `engines.dsh` and also fetches `packages/bundle/web-app/presets/standard.patch.yml` from the `master` branch of `deepseek-ai/deepseek-harness` on GitHub, comparing against both. A failed fetch fails the job rather than silently falling back to the published comparison alone.
