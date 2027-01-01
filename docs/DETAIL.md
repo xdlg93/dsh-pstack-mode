@@ -37,6 +37,15 @@
 
 安装不会改变已经打开的会话——会话保留它启动时的 preset revision，必须新开一个。
 
+## 兼容
+
+`engines.dsh` 是一条区间：`>=0.2.1-rc.1 <0.5.0`。0.2.1 的 rc 到 0.4.x 声明兼容，0.5 不兼容。版本区间只回答「插件能不能加载」，不回答「preset 能不能挂载」，所以 preset 的插件清单在区间内每条线上都保持可挂载：
+
+- `tool-document`、`progress-updates`、`tool-cua` 各自只在对应包能解析时才启用。`tool-document` 从 0.2.3-alpha.3 才有，`progress-updates` 从 0.4.0-alpha.1 才有，`dsh-tool-cua` 从 0.4.1-alpha.1 才有；在缺少这些包的版本上声明它们会让整份 preset 挂载失败。
+- `tool-subagent` 同时写了 `modelSelection` / `modelDiscovery`（较新版本用）和 `modelSelectionSettings`（0.2.1 用）；每个版本忽略对方的键。
+
+在 0.2.1-rc.1 上，pstack 模式没有那一版本来就没有的工具（`list_agents`、workflow 工具、document 工具、progress updates、cua），也没有 `dsh-doc` 技能。模式启动和路由需要的东西都在。
+
 ## 装与不装 dsh-pstack
 
 本 bundle 没有任何包依赖。技能已经 vendored 进 `skills/`，取自 [dsh-pstack](https://github.com/xdlg93/dsh-pstack) 的 `v0.1.1` tag。安装时不联网、不拉任何包。npm 上的 `dsh-pstack` 属于另一个项目（`github.com/l246804/dsh-pstack`），技能布局是 `dist/pstack/skills`，本预设读不了，所以本 bundle 从不依赖那个名字。

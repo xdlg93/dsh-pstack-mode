@@ -62,10 +62,6 @@ const OMISSIONS = {
     reason: 'removed from the DSH source tree after v0.3.0-rc.4, still shipped by the published release',
     absentFrom: 'master',
   },
-  '@deepseek-ai/dsh-progress-updates': {
-    reason: 'shipped by the DSH source tree but never published to npm',
-    absentFrom: 'published',
-  },
 }
 
 /**

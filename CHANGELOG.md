@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.8
+
+- Accept DSH 0.2.1-rc.1: widen `engines.dsh` to `>=0.2.1-rc.1 <0.5.0`.
+- Make the `tool-document` row conditional. `@deepseek-ai/dsh-tool-document` first appears in 0.2.3-alpha.3, and on 0.2.1-rc.1 a declared row for a missing package fails the whole preset mount. The row is now disabled unless the package resolves, so the preset mounts on 0.2.1-rc.1 and keeps the document tool on later releases.
+- Set `modelSelectionSettings: true` on the `tool-subagent` row alongside `modelSelection` / `modelDiscovery`. 0.2.1 names that setting differently; each version ignores the other's keys, so subagent model selection works on both.
+- Adopt `progress-updates` and `dsh-tool-cua` from the newer DSH `standard` preset, which `0.4.1-alpha.1` added, and make both rows conditional the same way: `progress-updates` first appears in 0.4.0-alpha.1 and `dsh-tool-cua` in 0.4.1-alpha.1. Remove the stale omission entry for `progress-updates`, which is now published.
+- Verified by mounting the preset against the published 0.2.1-rc.1 packages, against 0.4.0-rc.1 and against the published 0.4.1-alpha.1 packages.
+
+
 ## 0.2.7
 
 - Relax `engines.dsh` to one range, `>=0.2.2-rc.5 <0.5.0`. The previous list of caret ranges had to grow with every DSH line, and a version outside it was refused by the compatibility check even when nothing in the preset had changed. The ceiling now sits at 0.5.0, so 0.3.x and 0.4.x pass without another edit here.

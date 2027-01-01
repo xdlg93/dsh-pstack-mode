@@ -15,6 +15,15 @@ A `/poteto-mode` agent preset for [DeepSeek Harness](https://www.deepseek.com/en
 
 Installing this bundle does not change an existing session. A session keeps the preset it started with, so open a new one.
 
+## Compatibility
+
+`engines.dsh` is one range, `>=0.2.1-rc.1 <0.5.0`: the 0.2.1 release candidate and the releases after it through 0.4.x are declared compatible, and 0.5 is not. A version range only answers "may this plugin load", not "does the preset mount", so the preset keeps its plugin list mountable on every line in the range:
+
+- `tool-document`, `progress-updates` and `tool-cua` are each enabled only when their package resolves. `tool-document` first appears in 0.2.3-alpha.3, `progress-updates` in 0.4.0-alpha.1 and `dsh-tool-cua` in 0.4.1-alpha.1; on a release that has no such package, a row it cannot import would fail the whole preset mount.
+- `tool-subagent` sets `modelSelection` and `modelDiscovery` for later releases and `modelSelectionSettings` for 0.2.1; each version ignores the other's keys.
+
+On 0.2.1-rc.1 the mode lacks the tools that version does not have (`list_agents`, the workflow tools, the document tool, progress updates, cua) and has no `dsh-doc` skill. Everything that mode needs to start and route work is there.
+
 ## With and without dsh-pstack
 
 This bundle has no package dependencies. The skills are vendored into `skills/`, copied from [dsh-pstack](https://github.com/xdlg93/dsh-pstack) at its `v0.1.1` tag. Nothing is fetched at install time, and the `dsh-pstack` name on the npm registry belongs to a different project (`github.com/l246804/dsh-pstack`) whose skill layout this preset cannot read, so the bundle never depends on that name.

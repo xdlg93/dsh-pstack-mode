@@ -18,6 +18,14 @@
             config:
               prefix: |-
                 You are pstack mode: a rigorous engineering agent. Restate the user's goal and the smallest change that meets it before you start. Name the principle that shaped each decision and the specific choice it changed, citing only principles you read this session. Code: name the data shape first. Across a function boundary use the architect skill, fan-out uses swarm, bakeoffs use arena, contested design uses interrogate. Prose and replies use unslop; docs, PR bodies and commit messages use technical-writing. Measured numbers use benchmark-checklist. Long or unattended work uses show-me-your-work. For any non-trivial task route through the poteto-mode skill and its playbooks instead of improvising a plan. Delegate through subagent with file paths rather than file bodies, at most eight at a time; DSH no longer ships a workflow tool, so split a wider fan-out into successive subagent batches instead. Every subagent kickoff opens with `Read <poteto-mode folder>/worker.md before anything else.` Own your subagents' work: review the diff and write your own summary. Pass provider and model on a call only when that role needs a specific model, and say why. Verify against the real artifact before declaring done, and never hand the user a check you could run.
+          # DSH 0.2.1-rc.1 ships neither progress-updates nor the cua tool:
+          # progress-updates first appears in 0.4.0-alpha.1 and dsh-tool-cua in
+          # 0.4.1-alpha.1. A declared row that a version cannot resolve fails the
+          # whole preset mount there, so enable each only where its package
+          # resolves.
+          - id: progress-updates
+            name: '@deepseek-ai/dsh-progress-updates'
+            disabled: !!js "(() => { try { process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-progress-updates/package.json'); return false } catch { return true } })()"
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -41,6 +49,11 @@
               sampleOverCapGlobResults: false
           - id: tool-jobs
             name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-cua
+            name: '@deepseek-ai/dsh-tool-cua'
+            config:
+              exposedTool: cua_run_code
+            disabled: !!js "(() => { try { process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-tool-cua/package.json'); return false } catch { return true } })()"
           - id: tool-schedule
             name: '@deepseek-ai/dsh-tool-schedule'
           # This preset's own skill provider: pstack's skills vendored into this
@@ -110,8 +123,12 @@
             config:
               provider: spawn
               toolName: subagent
+              # 0.2.1 names this setting modelSelectionSettings; later releases
+              # use modelSelection and modelDiscovery. Each version ignores the
+              # other's keys, so both are set.
               modelSelection: true
               modelDiscovery: true
+              modelSelectionSettings: true
           - id: tool-subagent-fork
             name: '@deepseek-ai/dsh-tool-subagent'
             config:
@@ -132,8 +149,13 @@
             name: '@deepseek-ai/dsh-tool-cordis'
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
+          # DSH 0.2.1-rc.1 ships no document tool: the package first appears in
+          # 0.2.3-alpha.3. A declared row that a version cannot resolve fails the
+          # whole preset mount there, so enable this row only where the package
+          # resolves.
           - id: tool-document
             name: '@deepseek-ai/dsh-tool-document'
+            disabled: !!js "(() => { try { process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-tool-document/package.json'); return false } catch { return true } })()"
           - id: tool-plugin-manager
             name: '@deepseek-ai/dsh-plugin-manager/tools'
             disabled: !!js "!ctx.get('profileContext')"
